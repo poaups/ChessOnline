@@ -18,21 +18,21 @@ public class BoardManager : MonoBehaviour
     {
         instance = this;
     }
-    private void Start()
+    public void LocalStart()
     {
-        cells =  new LocalManagerCell[size + 1,size + 1];
+        cells =  new LocalManagerCell[size ,size ];
         spawn = spawnPoint.position;
 
-        for (int i = 1; i <= size; i++)
+        for (int i = 0; i < size; i++)
         {
-            for(int j = 1; j <= size; j++)
+            for(int j = 0; j < size; j++)
             {
                 GameObject cell = Instantiate(prefab);
                 cell.transform.position = new Vector3(spawn.x, spawn.y, spawn.z + (offsetX * j));
                 cell.transform.SetParent(spawnPoint);
                 cell.GetComponent<LocalManagerCell>().SetIndex(new Vector2Int(i, j));
 
-                cells[i, j] = cell.GetComponent<LocalManagerCell>(); 
+                cells[i, j] = cell.GetComponent<LocalManagerCell>();
             }   
 
             spawn.x = spawnPoint.position.x + (offsetY * i);

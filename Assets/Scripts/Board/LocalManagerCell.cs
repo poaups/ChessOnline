@@ -4,6 +4,7 @@ using UnityEngine;
 public class LocalManagerCell : MonoBehaviour
 {
     public Vector2Int PosOfCell { get; set; }
+    public bool IsSomeone = false;
     [SerializeField] private TextMeshPro txt;
     private Animator animator;
 

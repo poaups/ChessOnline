@@ -22,6 +22,7 @@ public class ChatEntry {
 
 public class GameManager : MonoBehaviour 
 {
+	public static GameManager instance;
 	public GameObject target;
 	public GameObject PlayerPrefab;
 	public Gameplay gameplay;
@@ -41,6 +42,10 @@ public class GameManager : MonoBehaviour
 	public PieceManager pieceManager;
 
 
+    private void Awake()
+    {
+        instance = this;
+    }
     void Start() {
 		Application.runInBackground = true;
 
@@ -156,9 +161,9 @@ public class GameManager : MonoBehaviour
 					ready.SetColorByIndex(m.GetInt(0));
 					break;
 				case "Movement":
-					//pieceManager.UpdatePosition();
-					print("Movement");
+					pieceManager.UpdatePositionFromNetwork(m.GetInt(0), m.GetInt(1), m.GetInt(2));
 					break;
+				
 
 			}
 		}
@@ -166,9 +171,11 @@ public class GameManager : MonoBehaviour
 		// clear message queue after it's been processed
 		msgList.Clear();
 	}
-	public void UpdatePosition(GameObject obj, Vector3 position)
+	public void UpdatePosition(int index, int x, int y)
 	{
-		pioconnection.Send("Movement", obj, position);
+		print("la" + index + " " + x + " " + y);
+		pioconnection.Send("Movement", index, x, y);
+		print("la2");
 	}
 
 	public void ButtonColor(int index)
@@ -194,6 +201,11 @@ public class GameManager : MonoBehaviour
 			targetPosition = ray.GetPoint(hitdist);
 			pioconnection.Send("Move", targetPosition.x, targetPosition.z);
 		}
+	}
+
+	private void OnDisable()
+	{
+		pioconnection.Disconnect();
 	}
 
 

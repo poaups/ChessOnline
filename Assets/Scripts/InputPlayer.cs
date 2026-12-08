@@ -2,8 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 public class InputPlayer : MonoBehaviour
 {
-    private LocalManagerPiece previousPiecesSelected;
-
+    [SerializeField] private PieceManager pieceManager;
+ 
     void Update()
     {
         if(Input.GetMouseButtonDown(0))
@@ -13,23 +13,29 @@ public class InputPlayer : MonoBehaviour
             if(Physics.Raycast(ray, out RaycastHit hitInfo))
             {
                 LocalManagerPiece dataPiece = hitInfo.collider.GetComponent<LocalManagerPiece>();
+                LocalManagerCell dataCell = hitInfo.collider.GetComponentInParent<LocalManagerCell>();
+
+
+
+                if (dataCell != null)
+                {
+                    if(pieceManager.currentPieceSelected != null)
+                    {
+                        pieceManager.currentPieceSelected.SetNewIndex(dataCell.PosOfCell);
+                    }
+                }
+
                 if (dataPiece != null)
                 {
-                    dataPiece.OnSelect();
-                    ResetPieceSelected();
 
-                    previousPiecesSelected = dataPiece;
+                    dataPiece.OnSelect();
+
+                    pieceManager.ResetPieceSelected();
+                    pieceManager.UnSelect(dataPiece);
+                    pieceManager.currentPieceSelected = dataPiece;
                 }
             }
         }
     }
-
-
-    void ResetPieceSelected()
-    {
-        if(previousPiecesSelected != null)
-        {
-            previousPiecesSelected.UnSelect();
-        }
-    }
+    
 }
