@@ -8,6 +8,11 @@ public class InputPlayer : MonoBehaviour
     {
         if(Input.GetMouseButtonDown(0))
         {
+            if (GameManager.instance != null)
+            {
+                print("je suis le player " + GameManager.instance.LocalPlayerIndex);
+            }
+
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
             if(Physics.Raycast(ray, out RaycastHit hitInfo))
