@@ -156,6 +156,11 @@ public class GameManager : MonoBehaviour
 					Destroy(playerd);
 					break;
 
+				case "PlayerIndex":
+					// 0 = joueur 1 (bouton gauche), 1 = joueur 2 (bouton droite), -1 = spectateur
+					ready.SetLocalPlayerIndex(m.GetInt(0));
+					break;
+
 				case "BReady":
 					print("BREADY CASE");
 					ready.SetColorByIndex(m.GetInt(0));
