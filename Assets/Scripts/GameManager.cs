@@ -111,21 +111,37 @@ public class GameManager : MonoBehaviour
 
 	int totalOfPlayer = 1;
 
+	// Index du joueur local (0, 1, 2...), recu du serveur. -1 tant qu'on ne l'a pas recu.
+	public int LocalPlayerIndex { get; private set; } = -1;
+
 	void FixedUpdate() {
 		// process message queue
 		foreach (Message m in msgList) {
 			switch (m.Type) {
+				case "SetIndex":
+					// Le serveur nous donne notre index
+					LocalPlayerIndex = m.GetInt(0);
+					DataPlayer localData = target.GetComponentInChildren<DataPlayer>();
+					if (localData != null) {
+						localData.indexOfPlayer = LocalPlayerIndex;
+					}
+					print("Mon index est " + LocalPlayerIndex);
+					break;
 				case "PlayerJoined":
 
 					GameObject newplayer = GameObject.Instantiate(target) as GameObject;
 					newplayer.transform.position = new Vector3(m.GetFloat(1), 0, m.GetFloat(2));
 					newplayer.name = m.GetString(0);
 					newplayer.transform.Find("NameTag").GetComponent<TextMesh>().text = m.GetString(0);
-					newplayer.GetComponentInChildren<DataPlayer>().indexOfPlayer = totalOfPlayer;
+					DataPlayer newData = newplayer.GetComponentInChildren<DataPlayer>();
+					if (newData != null) {
+						// Index attribue par le serveur, identique sur tous les clients
+						newData.indexOfPlayer = m.GetInt(3);
+					}
 					totalOfPlayer++;
 					gameplay.CanPlay(totalOfPlayer);
 
-					print("un joueur a join");
+					print("un joueur a join (player " + m.GetInt(3) + ")");
 
                     break;
 				case "Move":
@@ -154,6 +170,7 @@ public class GameManager : MonoBehaviour
 					// remove characters from the scene when they leave
 					GameObject playerd = GameObject.Find(m.GetString(0));
 					Destroy(playerd);
+					totalOfPlayer--;
 					break;
 
 				case "BReady":

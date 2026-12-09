@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PlayerIO.GameLibrary;
 
 namespace MushroomsUnity3DExample {
 	public class Player : BasePlayer 
 	{
+		// Index du joueur dans la room (0, 1, 2...), attribue par le serveur
+		public int Index = -1;
 	}
 
 	[RoomType("UnityMushrooms")]
@@ -31,12 +34,25 @@ namespace MushroomsUnity3DExample {
 		// This method is called whenever a player joins the game
 		public override void UserJoined(Player player) 
 		{
+			// On donne au nouveau joueur le plus petit index libre (0, 1, 2...)
+			int index = 0;
+			while (Players.Any(p => p != player && p.Index == index)) {
+				index++;
+			}
+			player.Index = index;
+			Console.WriteLine("Player " + player.ConnectUserId + " -> index " + index);
+
+			// On dit au nouveau joueur quel est son index
+			player.Send("SetIndex", index);
+
 			foreach(Player pl in Players) {
-				if(pl.ConnectUserId != player.ConnectUserId) {
-					pl.Send("PlayerJoined", player.ConnectUserId, 0, 0);
+				if(pl != player) {
+					// Previent les joueurs deja presents qu'un nouveau joueur arrive
+					pl.Send("PlayerJoined", player.ConnectUserId, 0f, 0f, player.Index);
+					// Previent le nouveau joueur des joueurs deja presents
+					player.Send("PlayerJoined", pl.ConnectUserId, 0f, 0f, pl.Index);
 				}
 			}
-
 		}
 
 		// This method is called when a player leaves the game
