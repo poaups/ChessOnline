@@ -5,6 +5,9 @@ using PlayerIO.GameLibrary;
 namespace MushroomsUnity3DExample {
 	public class Player : BasePlayer 
 	{
+		// 0 = joueur 1 (bouton READY de gauche), 1 = joueur 2 (bouton de droite), -1 = spectateur
+		public int Index = -1;
+		public bool IsReady = false;
 	}
 
 	[RoomType("UnityMushrooms")]
@@ -31,12 +34,38 @@ namespace MushroomsUnity3DExample {
 		// This method is called whenever a player joins the game
 		public override void UserJoined(Player player) 
 		{
+			// Attribue la premiere place libre (0 puis 1) dans l'ordre d'arrivee
+			player.Index = GetFreeIndex(player);
+			player.Send("PlayerIndex", player.Index);
+
+			// Envoie au nouveau venu les joueurs deja prets
+			foreach(Player pl in Players) {
+				if(pl != player && pl.IsReady) {
+					player.Send("BReady", pl.Index);
+				}
+			}
+
 			foreach(Player pl in Players) {
 				if(pl.ConnectUserId != player.ConnectUserId) {
 					pl.Send("PlayerJoined", player.ConnectUserId, 0, 0);
 				}
 			}
 
+		}
+
+		private int GetFreeIndex(Player newPlayer) {
+			for(int i = 0; i < 2; i++) {
+				bool taken = false;
+				foreach(Player pl in Players) {
+					if(pl != newPlayer && pl.Index == i) {
+						taken = true;
+					}
+				}
+				if(!taken) {
+					return i;
+				}
+			}
+			return -1;
 		}
 
 		// This method is called when a player leaves the game
@@ -61,14 +90,14 @@ namespace MushroomsUnity3DExample {
 					}
 					break;
 				case "BReady":
-
-               
-						Console.WriteLine("ICI0");
-					foreach (Player pl in Players)
-					{
-						pl.Send("BReady", message.GetInt(0));
-						Console.WriteLine("ICI");
+					int index = message.GetInt(0);
+					// Un joueur ne peut valider que son propre bouton, et une seule fois
+					if(player.Index < 0 || index != player.Index || player.IsReady) {
+						Console.WriteLine("BReady refuse pour " + player.ConnectUserId + " (index " + index + ")");
+						break;
 					}
+					player.IsReady = true;
+					Broadcast("BReady", index);
 					break;
 			}
 		}
